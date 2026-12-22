@@ -80,7 +80,10 @@ class ElasticsearchCommitterTest {
     static ElasticsearchContainer container = new ElasticsearchContainer(
             DockerImageName.parse(
                     "docker.elastic.co/elasticsearch/elasticsearch")
-                .withTag(TEST_ES_VERSION));
+                .withTag(TEST_ES_VERSION))
+            // Otherwise, ES sizes (and pre-touches) its heap from host
+            // memory, which can exceed the container startup timeout.
+            .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
 
     private static RestClient restClient;
 
